@@ -1,0 +1,6 @@
+{
+  "validation_users": 2656,
+  "validation_users_with_histories": 1524,
+  "original_popularity_recall_at_12": 0.0338,
+  "popularity_with_same_eligibility_and_exclusions_recall_at_12": 0.0154
+}
