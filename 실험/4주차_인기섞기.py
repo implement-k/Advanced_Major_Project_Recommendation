@@ -1,6 +1,7 @@
 """[4주차 · 멘토 제공 · 권구현·오영민·홍연일] 번호 없는 추천에 인기 점수를 섞으면 인기순을 넘을까?
 
     python 실험/4주차_인기섞기.py --variant B --alphas 0 0.5 1 2
+    python 실험/4주차_인기섞기.py --variant B --alphas 0.25 0.75 --output 추가실험.md
     python 실험/4주차_인기섞기.py --variant B --alphas 0 1 --grid      # 사진 격자도 저장
 
 3주차에 번호 없이 추천한 실사용 recall@12(약 0.015)가 인기순(0.0338)보다 낮았습니다.
@@ -22,6 +23,7 @@ alpha=0은 3주차와 같은 모델 그대로, alpha가 클수록 인기순에 �
 """
 import argparse
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -96,6 +98,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--id-drop", type=float, default=0.5)
     ap.add_argument("--pop-days", type=int, default=7, help="인기 점수에 쓸 최근 일수 (0 = 전체 기간)")
+    ap.add_argument("--output", type=Path, help="실험 결과를 저장할 Markdown 파일 경로")
     ap.add_argument("--grid", action="store_true", help="마지막 시드 모델로 검정·흰색·섞어서 격자 저장")
     a = ap.parse_args()
 
@@ -126,7 +129,10 @@ def main():
     lines.append(f"| 인기순 (모두 같은 12개) | {pop_recall:.4f} | 12 | 1.00 | " + " | ".join("—" for _ in picks) + " |")
     note = (f"시드 {SEEDS} 평균 (괄호 = 최소~최대). variant {a.variant}, val. 학습 {a.epochs}회, 온도 {a.temp}, 번호 가림 {a.id_drop}.\n"
             f"인기 점수의 판매 수: {'마지막 ' + str(a.pop_days) + '일' if a.pop_days else '학습 기간 전체'} (val 직전까지). 색 일치는 정렬 규칙(같은 카테고리 4개까지)을 적용한 추천 12개 기준입니다.")
-    save(f"결과_4주차_인기섞기_{a.variant}{'' if a.pop_days == 7 else f'_전체기간' if a.pop_days == 0 else f'_{a.pop_days}일'}.md", "\n".join(lines) + "\n\n" + note)
+    period = "_전체기간" if a.pop_days == 0 else f"_{a.pop_days}일"
+    default_name = f"결과_4주차_인기섞기_{a.variant}{period if a.pop_days != 7 else ''}.md"
+    output = a.output.resolve() if a.output else default_name
+    save(output, "\n".join(lines) + "\n\n" + note)
 
     if a.grid:
         for al in a.alphas:
